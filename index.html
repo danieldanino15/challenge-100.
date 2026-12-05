@@ -156,6 +156,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .prev button{position:absolute;top:4px;inset-inline-end:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 .prev[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.jump b{animation:none}}
+.yizkor{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.yizkor .yz{font:900 26px/1 Rubik;color:#f6e7c8;letter-spacing:.02em}
+.yizkor h2{margin:4px 0 0}
+.candle{position:relative;flex:none;width:34px;height:64px}
+.candle i{position:absolute;display:block}
+.candle .glass{inset:14px 0 0;border-radius:6px 6px 8px 8px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.28) 40%,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.candle .wax{left:5px;right:5px;bottom:4px;height:30px;border-radius:3px;background:linear-gradient(#fff6e0,#e9d9b5)}
+.candle .wick{left:50%;bottom:33px;width:2px;height:6px;margin-left:-1px;background:#2b2b2b}
+.candle .flame{left:50%;bottom:38px;width:12px;height:20px;margin-left:-6px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff8d0 0 20%,#ffcc4d 35%,#ff8a1f 65%,rgba(255,80,0,0) 72%);box-shadow:0 0 18px 6px rgba(255,170,60,.35);transform-origin:50% 90%;animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(.94,1.06) rotate(2deg)}60%{transform:scale(1.04,.96) rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){.candle .flame{animation:none}}
 .htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:24px;align-items:start}
 .fallen{background:#141414;color:#fff;border-radius:16px;padding:14px 16px}
 .fallen h2{font:900 20px Rubik;margin:0 0 8px;color:#fff}
@@ -242,7 +253,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
   <div class="htop">
     <div><h1>בוא נראה מי הראשון שיפול.</h1>
     <p>100 ימים. 200 חזרות ביום מכל התרגילים ביחד: שכיבות סמיכה, כפיפות בטן, סקוואט ומתח. מחלקים איך שרוצים.</p></div>
-    <aside class="fallen" aria-label="שמות הנופלים"><h2>שמות הנופלים</h2><ul id="fallen"></ul><div class="kings"><h3>כמה עשית היום <small>(👑 = 220 ומעלה אתמול)</small></h3><div id="kings"></div></div><div class="cup"><h3>גביע הסחבה של השבוע <small>(מי שמתעד הכי מאוחר ביום)</small></h3><div id="cup"></div></div></aside>
+    <aside class="fallen" aria-label="שמות הנופלים"><div class="yizkor"><div class="candle" aria-hidden="true"><i class="glass"></i><i class="wax"></i><i class="wick"></i><i class="flame"></i></div><div><div class="yz">יזכור</div><h2>שמות הנופלים</h2></div></div><ul id="fallen"></ul><div class="kings"><h3>כמה עשית היום <small>(👑 = 220 ומעלה אתמול)</small></h3><div id="kings"></div></div><div class="cup"><h3>גביע הסחבה של השבוע <small>(מי שמתעד הכי מאוחר ביום)</small></h3><div id="cup"></div></div></aside>
   </div>
   <div class="todays"><h2>הדירוג, ומה נשאר לכל אחד היום</h2><div class="tlist" id="tlist"></div></div>
   <div class="score">
