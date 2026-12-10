@@ -316,7 +316,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>החוקים</h2>
-  <ol class="rules"><li>לא מפספסים יום.</li><li class="hot">מתעדים כאן בסוף כל יום.</li><li>200 חזרות ביום מארבעת התרגילים ביחד: שכיבות סמיכה, כפיפות בטן, סקוואט ומתח. מחלקים איך שרוצים.</li><li class="hot">פספסת יום? אזהרה, ולמחרת משלימים את מה שחסר. פספוס שני? עפת מהאתגר, הכניסה שלך נחסמת ויוטל עליך אות קלון של סחבה לנצח.</li></ol>
+  <ol class="rules"><li>לא מפספסים יום.</li><li class="hot">מתעדים כאן בסוף כל יום.</li><li>200 חזרות ביום מארבעת התרגילים ביחד: שכיבות סמיכה, כפיפות בטן, סקוואט ומתח. מחלקים איך שרוצים.</li><li class="hot">פספסת יום? אזהרה, ולמחרת משלימים את מה שחסר. פספסת יומיים ברצף? עפת מהאתגר, הכניסה שלך נחסמת ויוטל עליך אות קלון של סחבה לנצח.</li></ol>
 </div></section>
 
 <section class="band" style="padding-top:0" id="chat"><div class="wrap">
@@ -390,7 +390,10 @@ function statusOf(p){
   const y=T-1,yt=y>=1&&y<=DAYS?val(p,y).t:DAILY;
   const yw=y>=1?dateOf(y).getDay():0;
   const owe=yt<DAILY&&T<=DAYS&&yw!==5&&yw!==6?DAILY+(DAILY-yt):0;
-  return{missed,out:missed.length>=2,warn:missed.length===1,owe}
+  // out only after two missed days in a row; a single miss only matters until the next day ends
+  let pair=null;for(let i=1;i<missed.length;i++)if(missed[i]===missed[i-1]+1){pair=[missed[i-1],missed[i]];break}
+  const last=missed[missed.length-1],warn=!pair&&last===T-1;
+  return{missed:pair||(warn?[last]:[]),out:!!pair,warn,owe}
 }
 function updTot(){const n=k=>Math.max(0,parseInt($(k).value)||0);const p=players.find(x=>x.id===sel);const t=n('inP')+n('inS')+n('inQ')+n('inM')+(fixMode||!p?0:val(p,edDay).t);
   const st=p?statusOf(p):null,goal=st&&st.owe&&edDay===todayIdx()?st.owe:DAILY;
@@ -557,7 +560,7 @@ function loadEditor(){
   $('pin').value=p&&pins[p.id]||'';
   $('pinLbl').textContent=p&&!p.hasPin?'בחר קוד אישי של 4 ספרות (רק אתה תוכל לעדכן איתו)':'הקוד האישי שלך';
   const stE=p?statusOf(p):null;dirty=false;$('save').disabled=!p||(stE&&stE.out);
-  {const st=p?statusOf(p):null,al=$('alert');al.hidden=!(st&&(st.warn||st.out));al.className=st&&st.out?'outb':'warn';al.textContent=!st?'':st.out?`${p.name} עף מהאתגר. הכניסה שלך נחסמה, ויוטל עליך אות קלון של סחבה לנצח.`:st.warn?`אזהרה ל${p.name}: פספסת את יום ${st.missed[0]}. פספוס נוסף ואתה בחוץ.`+(st.owe?` היום צריך ${st.owe} חזרות כדי להשלים.`:''):''}
+  {const st=p?statusOf(p):null,al=$('alert');al.hidden=!(st&&(st.warn||st.out));al.className=st&&st.out?'outb':'warn';al.textContent=!st?'':st.out?`${p.name} עף מהאתגר. הכניסה שלך נחסמה, ויוטל עליך אות קלון של סחבה לנצח.`:st.warn?`אזהרה ל${p.name}: פספסת את יום ${st.missed[0]}. פספוס נוסף מחר ואתה בחוץ.`+(st.owe?` היום צריך ${st.owe} חזרות כדי להשלים.`:''):''}
   $('prev').disabled=edDay<=1;$('next').disabled=edDay>=DAYS;
 }
 function renderBoard(){
