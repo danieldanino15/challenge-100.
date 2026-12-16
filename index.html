@@ -208,6 +208,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .pz-empty{display:grid;place-items:center;background:rgba(255,255,255,.35);font:700 15px Heebo;color:#7a140e}
 .pz-side{display:flex;flex-direction:column;align-items:center;gap:4px;font:900 20px Rubik;color:#7a140e;max-width:110px;overflow-wrap:anywhere}
 .pz-side i{font-style:normal;color:#b3261e;font-size:14px}
+.pz-quote{margin:0 0 10px;background:#f6e7c8;color:#7a140e;border:2px dashed #b3261e;border-radius:8px;padding:8px 10px;font:700 17px/1.35 Heebo;text-wrap:balance}
 .pz-bottom{background:#c62f22;color:#f6e7c8;font:900 clamp(18px,5.5vw,26px)/1.15 Rubik,sans-serif;padding:10px;border-radius:6px;box-shadow:0 3px 0 #7a140e;text-wrap:balance}
 .poster.fallen-p .pz-photo{filter:grayscale(1)}
 .poster.fallen-p::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font:900 220px/1 Rubik;color:rgba(198,47,34,.55);pointer-events:none}
@@ -453,7 +454,13 @@ function openProfile(id){const p=players.find(x=>x.id===id);if(!p)return;profFor
   const pr=p.profile||{},mine=id===me,s=statsOf(p);
   $('profName').textContent=p.name;$('profPhoto').innerHTML='';
   const st=statusOf(p);
-  const side=[pr.age,pr.status,pr.food].filter(v=>v!=null&&v!=='');
+  const side=[pr.age,pr.status].filter(v=>v!=null&&v!=='');
+  // a funny one-liner built from the favourite food (same line for the same person every time)
+  const FOOD_LINES=[f=>`תעירו אותי ב-3 בלילה בשביל ${f}. בשביל סקוואט? פחות.`,f=>`כל שכיבת סמיכה מקרבת אותי ל${f}.`,f=>`עושה 200 ביום רק כדי שיהיה מקום ל${f}.`,f=>`שימו ${f} בקו הסיום ואני מסיים/ת ראשון/ה.`,f=>`האהבה הכי גדולה שלי? ${f}. האתגר במקום השני.`,f=>`אוכל/ת ${f} בלי רגשות אשם. עשיתי מתח.`,f=>`אם תציעו לי ${f} באמצע סט, אני עוצר/ת את הסט.`];
+  const fh=[...id].reduce((a,c)=>a+c.charCodeAt(0),0);
+  // long answers (a whole sentence) read better as a question and answer than squeezed into a template
+  const longFood=pr.food&&(pr.food.length>22||/[.,!?]/.test(pr.food));
+  const intro=!pr.food?'':longFood?`מה מחזיק אותי ב-200 ביום? ${pr.food}`:FOOD_LINES[fh%FOOD_LINES.length](pr.food);
   const photo=pr.photoV?`<img src="/api/img?avatar=${encodeURIComponent(id)}&v=${pr.photoV}" alt="${esc(p.name)}">`:`<div class="pz-empty">${mine?'תעלה/י תמונה למטה<br>והכרזה שלך מוכנה':'עוד בלי תמונה'}</div>`;
   const bottom=st.out?'נפל/ה מהאתגר. ✕':s.full?`${s.full} ימים מלאים · ${fmt(s.tt)} חזרות`:'עוד לא התחיל/ה לכתוב היסטוריה';
   const view=`<div class="poster${st.out?' fallen-p':''}">
@@ -461,6 +468,7 @@ function openProfile(id){const p=players.find(x=>x.id===id);if(!p)return;profFor
     <div class="pz-name">${isKing(p)?'👑 ':''}${esc(p.name)}</div>
     ${pr.nick?`<div class="pz-nick">${esc(pr.nick)}</div>`:''}
     <div class="pz-mid"><div class="pz-photo">${photo}</div>${side.length?`<div class="pz-side">${side.map(v=>`<span>${esc(v)}</span>`).join('<i aria-hidden="true">★</i>')}</div>`:''}</div>
+    ${intro?`<div class="pz-quote">“${esc(intro)}”</div>`:''}
     <div class="pz-bottom">${esc(bottom)}</div>
   </div>${!mine&&!p.profile?'<p class="note" style="text-align:center">עוד לא מילא/ה פרטים.</p>':''}`;
   const claim=!me;
@@ -472,7 +480,7 @@ function openProfile(id){const p=players.find(x=>x.id===id);if(!p)return;profFor
     <label>כינוי<input name="nick" maxlength="40" value="${esc(pr.nick||'')}" placeholder="למשל: מכונת המתח"></label>
     <label>גיל<input name="age" type="number" inputmode="numeric" min="10" max="120" value="${pr.age??''}"></label>
     <label>מצב משפחתי<select name="status"><option value="">—</option>${STATUSES.map(x=>`<option${x===pr.status?' selected':''}>${x}</option>`).join('')}</select></label>
-    <label>מאכל אהוב<input name="food" maxlength="60" value="${esc(pr.food||'')}"></label>
+    <label>מאכל אהוב (ייכנס למשפט היכרות מצחיק בכרזה)<input name="food" maxlength="60" value="${esc(pr.food||'')}"></label>
     <button class="send" type="submit">שמור פרטים</button><div class="note" id="profNote" role="status"></div></form>`:'';
   $('profBody').innerHTML=view+form;document.querySelector('.pcard').classList.add('has-poster');$('profName').hidden=true;$('prof').hidden=false;$('profClose').focus();
 }
