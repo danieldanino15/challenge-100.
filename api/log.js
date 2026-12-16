@@ -33,17 +33,7 @@ export default async function handler(req, res) {
     const at = prev && prev.at && prev.at >= dayStart && prevTotal > 0 ? prev.at : Date.now();
     await redis.hset(`log:${id}`, { [day]: { p, s, q, m, at } });
 
-    // Post the log to the group chat (one message per person per day; a re-save updates it).
-    const parts = [['שכיבות סמיכה', p], ['כפיפות בטן', s], ['סקוואט', q], ['מתח', m]]
-      .filter(([, n]) => n > 0).map(([label, n]) => `${label} ${n}`).join(' · ');
-    const tot = p + s + q + m;
     const name = players[id].name;
-    const text = tot >= DAILY
-      ? `✅ ${name} סגר/ה את יום ${day} עם ${tot} חזרות${parts ? ` (${parts})` : ''}`
-      : `${name} תיעד/ה יום ${day}: ${tot} מתוך ${DAILY}${parts ? ` (${parts})` : ''}`;
-    const mid = `log-${id}-${day}`;
-    await redis.hset('chat', { [mid]: { mid, pid: id, name, text, auto: true, hasImg: false, ts: Date.now() } });
-
     // Milestones (25/50/75/100 full days): once per person — chat post + a notification to everyone.
     const full = fullDays({ ...log, [day]: { p, s, q, m } });
     const done = players[id].ms || [];

@@ -168,6 +168,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .fallen h3 small,.bets h2 small{font:500 12px Heebo;opacity:.85}
 .kings{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2)}.kings h3{font:900 16px Rubik;margin:0 0 4px;color:#ffe08a}
 .kings .k{font:900 18px Rubik}
+.today{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.2)}
+.today h2{font:900 24px Rubik;color:#ffe08a;margin:0 0 8px}.today h2 small{font:500 13px Heebo;opacity:.85}
+.today .k{display:flex;align-items:center;gap:2px;font:900 22px Rubik;padding:4px 0}
+.today .k small{margin-inline-start:auto;font:900 26px Rubik!important;opacity:1!important;color:#fff}
 .bets{margin-top:16px;background:var(--red);border-radius:16px;padding:14px 16px}
 .bets h2{color:#fff;font-size:22px;margin:0 0 10px}
 .betrow{display:flex;gap:8px}
@@ -243,7 +247,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
   <div class="htop">
     <div><h1>בוא נראה מי הראשון שיפול.</h1>
     <p>100 ימים. 200 חזרות ביום מכל התרגילים ביחד: שכיבות סמיכה, כפיפות בטן, סקוואט ומתח. מחלקים איך שרוצים.</p></div>
-    <aside class="fallen" aria-label="שמות הנופלים"><h2>שמות הנופלים</h2><ul id="fallen"></ul><div class="kings"><h3>כמה עשית היום <small>(👑 = 220 ומעלה אתמול)</small></h3><div id="kings"></div></div><div class="cup"><h3>גביע הסחבה של השבוע <small>(מי שמתעד הכי מאוחר ביום)</small></h3><div id="cup"></div></div></aside>
+    <aside class="fallen" aria-label="כמה עשית היום ושמות הנופלים"><div class="today"><h2>כמה עשית היום <small>(👑 = 220 ומעלה אתמול)</small></h2><div id="kings"></div></div><h2>שמות הנופלים</h2><ul id="fallen"></ul><div class="cup"><h3>גביע הסחבה של השבוע <small>(מי שמתעד הכי מאוחר ביום)</small></h3><div id="cup"></div></div></aside>
   </div>
   <div class="todays"><h2>הדירוג, ומה נשאר לכל אחד היום</h2><div class="tlist" id="tlist"></div></div>
   <div class="score">

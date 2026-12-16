@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { redis, getPlayers, checkPin, sendJson } from '../lib/store.js';
 
-const KEEP = 300;          // messages kept
+const KEEP = 5000;         // messages kept (the whole challenge)
 const MAX_IMG = 600_000;   // ~450 KB jpeg as base64
 
 export default async function handler(req, res) {
@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const all = (await redis.hgetall('chat')) || {};
-      const msgs = Object.values(all).sort((a, b) => a.ts - b.ts).slice(-80);
+      const msgs = Object.values(all).filter(m => !String(m.mid).startsWith('log-')).sort((a, b) => a.ts - b.ts);
       return sendJson(res, 200, { messages: msgs });
     }
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'method' });
