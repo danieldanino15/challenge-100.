@@ -32,6 +32,10 @@ h1,h2,h3,.big{font-family:Rubik,Heebo,sans-serif}
 .hero{background:var(--red);color:#fff}
 .hero h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 10px;font-weight:900;text-wrap:balance}
 .hero p{margin:0;opacity:.92}
+.hero h1{margin-bottom:6px}
+.hero .hsub{font:900 clamp(20px,3.2vw,28px)/1.15 Rubik,Heebo,sans-serif;margin:0 0 12px;opacity:1}
+.hero .song{margin:0 0 14px}
+.hero .song span{display:inline-block;font-size:14px;font-weight:600;letter-spacing:.2px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)}
 .score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin-top:28px}
 .day{font-family:Rubik;font-weight:900;font-size:clamp(84px,16vw,168px);line-height:.85;letter-spacing:-.03em}
 .day small{display:block;font-size:17px;font-weight:500;letter-spacing:0;margin-top:10px;opacity:.9}
@@ -245,7 +249,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <body>
 <header class="band hero"><div class="wrap">
   <div class="htop">
-    <div><h1>בוא נראה מי הראשון שיפול.</h1>
+    <div><h1>100 יום. מי בראש הטבלה בסוף?</h1>
+    <p class="hsub">יש לך את זה?</p>
+    <div class="song"><span>♪ הכל פתוח, עוד לא מאוחר ♪</span></div>
     <p>100 ימים. 200 חזרות ביום מכל התרגילים ביחד: שכיבות סמיכה, כפיפות בטן, סקוואט ומתח. מחלקים איך שרוצים.</p></div>
     <aside class="fallen" aria-label="כמה עשית היום ושמות הנופלים"><div class="today"><h2>כמה עשית היום <small>(👑 = 220 ומעלה אתמול)</small></h2><div id="kings"></div></div><h2>שמות הנופלים</h2><ul id="fallen"></ul><div class="cup"><h3>גביע הסחבה של השבוע <small>(מי שמתעד הכי מאוחר ביום)</small></h3><div id="cup"></div></div></aside>
   </div>
