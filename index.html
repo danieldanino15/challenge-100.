@@ -197,7 +197,7 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
 .ph .pname{display:inline-flex;align-items:center;min-height:40px}
 .sum{font:900 26px/1 Rubik;text-align:center}.sum small{display:block;font:400 12px Heebo;color:var(--mute);margin-top:2px}
 .bar{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.bar .f{flex:1;height:14px;background:var(--chalk);border-radius:7px;overflow:hidden}.bar .f i{display:block;height:100%;background:var(--red);border-radius:7px}.bar span{font-size:13px;color:var(--mute);white-space:nowrap}
-.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px;margin:0;text-align:center}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;margin:0;text-align:center}
 .facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .facts dd{margin:0;font:900 17px/1.15 Rubik}.facts dt{font-size:12px;line-height:1.2;color:var(--mute)}
 .p .line{margin:10px 0 0;font-size:14px}.p .line b{color:var(--red-d);font-family:Rubik}
@@ -383,23 +383,21 @@ function updTot(){const n=k=>Math.max(0,parseInt($(k).value)||0);const p=players
   const st=p?statusOf(p):null,goal=st&&st.owe&&edDay===todayIdx()?st.owe:DAILY;
   $('totNum').textContent=`${t} / ${goal}`;$('totBar').style.width=Math.min(100,t/goal*100)+'%';$('totBar').parentNode.parentNode.classList.toggle('done',t>=goal)}
 
-// ---------- weekly slacker cup: who logged latest (on average) last Sunday-Saturday week
-const ISR_OFF=2*3600e3; // Israel winter time, UTC+2 (the whole challenge)
-function cupOf(){
-  const T=todayIdx(),w=dateOf(T).getDay();const lastSat=T-(w+1),first=Math.max(1,lastSat-6);
-  if(lastSat<1)return{pending:true,when:dateOf(T-w+7).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})};
+// ---------- daily slacker cup: whoever logged yesterday the latest, up to midnight (changes every midnight)
+function cupOf(d,pool){
+  if(d<1||d>DAYS)return null;
+  const start=Date.UTC(2026,10,23)+(d-1)*864e5-2*3600e3; // midnight in Israel, winter time (the whole challenge)
   let best=null;
-  for(const p of active()){const ds=[];
-    for(let d=first;d<=Math.min(lastSat,DAYS);d++){const e=(p.log||{})[d];if(e&&e.at){const start=Date.UTC(2026,10,23)+(d-1)*864e5-ISR_OFF,dd=e.at-start;if(dd>=0&&dd<=48*3600e3&&((+e.p||0)+(+e.s||0)+(+e.q||0)+(+e.m||0))>0)ds.push(dd)}}
-    if(!ds.length)continue;const avg=ds.reduce((a,b)=>a+b,0)/ds.length;
-    if(!best||avg>best.avg)best={p,avg}}
-  return{best,from:first,to:lastSat};
-}
-function renderCup(){const c=cupOf(),el=$('cup'),t='<span aria-hidden="true">🦥</span><span>גביע הסחבה של השבוע:</span>';
-  el.hidden=!c.pending&&!c.best;if(el.hidden)return;
-  if(c.pending){el.innerHTML=`${t}<span>יוכרז ביום ראשון ${c.when}</span>`;return}
-  const m=c.best.avg/6e4;
-  el.innerHTML=`${t}<b>${av(c.best.p)}${esc(c.best.p.name)}</b><span>מתעד/ת בממוצע ב-${hm(m)}${m>=1440?' (אחרי חצות!)':''}</span>`}
+  for(const p of pool){const e=(p.log||{})[d];if(!e||!e.at||!val(p,d).t)continue;
+    const m=(e.at-start)/6e4;if(m<0||m>=1440)continue; // logged after midnight: not in the running
+    if(!best||m>best.m)best={p,m}}
+  return best}
+// how many daily cups each person took so far; people who fell since keep the days they won
+function cupDays(){const n={},pool=players.filter(p=>!HIDDEN.has(p.id));
+  for(let d=1;d<todayIdx()&&d<=DAYS;d++){const c=cupOf(d,pool);if(c)n[c.p.id]=(n[c.p.id]||0)+1}
+  return n}
+function renderCup(){const c=cupOf(todayIdx()-1,active()),el=$('cup');el.hidden=!c;if(!c)return;
+  el.innerHTML=`<span aria-hidden="true">🦥</span><span>גביע הסחבה של היום:</span><b>${av(c.p)}${esc(c.p.name)}</b><span>תיעד/ה אתמול ב-${String(Math.floor(c.m/60)).padStart(2,'0')}:${String(Math.floor(c.m%60)).padStart(2,'0')}</span>`}
 
 const KING=220;
 const isKing=p=>{const T=todayIdx();return T>=2&&T-1<=DAYS&&val(p,T-1).t>=KING};
@@ -556,11 +554,12 @@ const cellCls=(p,d,T)=>{const v=val(p,d),w=dateOf(d).getDay(),pend=(w===5||w===6
   return(v.t>=KING?'king':v.t>=DAILY?'full':v.t?'part':d<T&&!pend&&d>=(p.joinedDay||1)?'miss':'')+(d===T?' today':'')};
 const days100=fn=>Array.from({length:DAYS},(_,i)=>fn(i+1)).join('');
 // everything a person did so far, for the overall table
-function factsOf(p,s){const T=Math.min(todayIdx(),DAYS),from=Math.max(1,p.joinedDay||1);let kings=0,best=0;
+function factsOf(p,s,cups,a){const T=Math.min(todayIdx(),DAYS),from=Math.max(1,p.joinedDay||1);let kings=0,best=0;
   for(let d=1;d<=DAYS;d++){const t=val(p,d).t;if(t>=KING)kings++;if(t>best)best=t}
   const days=T-from+(val(p,T).t?1:0); // today counts only once something is logged
-  return[['שכיבות',fmt(s.tp)],['בטן',fmt(s.ts)],['סקוואט',fmt(s.tq)],['מתח',fmt(s.tm)],['ימי כתר 👑',kings],
-    ['ימים מלאים',s.full],['הצלחה',s.rate+'%'],['ברצף',s.streak],['שיא ביום',fmt(best)],['ממוצע ליום',days>0?fmt(s.tt/days):'—']]}
+  return[['שכיבות',fmt(s.tp)],['בטן',fmt(s.ts)],['סקוואט',fmt(s.tq)],['מתח',fmt(s.tm)],
+    ['ימי כתר 👑',kings],['ימי סחבה 🦥',cups],['ימים מלאים',s.full],['ברצף',s.streak],
+    ['הצלחה',s.rate+'%'],['שיא ביום',fmt(best)],['ממוצע ליום',days>0?fmt(s.tt/days):'—'],['שעת תיעוד',a!=null?hm(a):'—']]}
 // small table of today only, whoever did the most first
 function renderDaily(rows){const T=todayIdx(),live=T>=1&&T<=DAYS;$('today').hidden=!live||!rows.length;if($('today').hidden)return;
   $('daily').innerHTML=rows.map(r=>({p:r.p,L:leftToday(r.p)})).sort((a,b)=>b.L.done-a.L.done).map(({p,L})=>
@@ -568,15 +567,15 @@ function renderDaily(rows){const T=todayIdx(),live=T>=1&&T<=DAYS;$('today').hidd
 function renderBoard(){
   const rows=ranked(),T=todayIdx();renderDaily(rows);
   if(!rows.length){$('grp').textContent='';$('board').innerHTML=`<div class="empty">${loaded?'אין עדיין משתתפים. הצטרפו למטה.':'טוען נתונים…'}</div>`;return}
-  const tt=timeTitles(),live=T>=1&&T<=DAYS;
+  const tt=timeTitles(),cups=cupDays(),live=T>=1&&T<=DAYS;
   $('grp').innerHTML=live?`<b>${rows.filter(r=>!leftToday(r.p).left).length}</b> מתוך <b>${rows.length}</b> כבר סגרו את היום`:'';
   $('board').innerHTML=rows.map(({p,s,st},i)=>{const L=leftToday(p),a=avgLogMin(p),pct=Math.round(s.tt/200);
     return `<div class="p${p.id===me?' me':''}">
       <div class="ph"><span class="rk">${i+1}</span><h3><button type="button" class="pname" data-prof="${esc(p.id)}">${av(p,'lg')}<span>${crown(p)}${esc(p.name)}</span></button>${st.warn?'<span class="warnb">חייב/ת להשלים</span>':''}</h3><b class="sum">${fmt(s.tt)}<small>חזרות</small></b></div>
       <div class="bar"><div class="f"><i style="width:${Math.min(100,pct)}%"></i></div><span>${pct}% מ-20,000</span></div>
-      <dl class="facts">${factsOf(p,s).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <dl class="facts">${factsOf(p,s,cups[p.id]||0,a).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       ${L?`<p class="line"><b>${L.left?`נשארו היום ${L.left}`:'היום סגור ✓'}</b> ${L.line}</p>`:''}
-      <div>${p.id===tt.early?'<span class="tbadge">🐦 ציפור בוקר</span>':''}${tt.edge.has(p.id)?'<span class="tbadge">⏱️ חי על הקצה</span>':''}${a!=null?`<span class="tbadge">מתעד/ת בממוצע ב-${hm(a)}</span>`:''}</div></div>`}).join('');
+      <div>${p.id===tt.early?'<span class="tbadge">🐦 ציפור בוקר</span>':''}${tt.edge.has(p.id)?'<span class="tbadge">⏱️ חי על הקצה</span>':''}</div></div>`}).join('');
 }
 // 100 squares: each person sees only their own (Daniel, 22.12), once this phone is locked to a name
 function renderCards(){
