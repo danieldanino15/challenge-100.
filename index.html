@@ -697,8 +697,15 @@ $('chatForm').addEventListener('submit',async e=>{e.preventDefault();
  const typing=e=>document.body.classList.toggle('typing',e.type==='focusin'&&e.target.matches('input,textarea'));
  addEventListener('focusin',typing);addEventListener('focusout',typing)}
 renderAll();refresh();loadChat();
+// a phone keeps the installed page open for days: when a new version is deployed, reload (never in the middle of typing)
+let pageVer=null;
+async function checkVersion(){try{
+  const h=(await fetch('/',{method:'HEAD',cache:'no-store'})).headers,v=h.get('etag')||h.get('last-modified');if(!v)return;
+  if(!pageVer){pageVer=v;return}
+  if(v!==pageVer&&!dirty&&!$('chatText').value.trim()&&$('prof').hidden&&!document.body.classList.contains('typing'))location.reload()}catch(e){}}
+checkVersion();setInterval(()=>{if(!document.hidden)checkVersion()},60000);
 setInterval(()=>{if(!document.hidden){refresh();loadChat()}},15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();loadChat()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();loadChat();checkVersion()}});
 }
 </script>
 </body>
