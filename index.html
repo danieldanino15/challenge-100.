@@ -18,8 +18,8 @@
    IDEA: the gym punch card — 100 squares per guy, punched one day at a time.
    PICTURE: a red scoreboard band with the day count, then each guy's 100-square card.
    COLOUR and TYPE: signal red + white + ink, chalk grey for empty; Rubik 900 / Heebo.
-   LAYOUT: what I need now comes first — day + what's left for me, log today, leaderboard,
-   my punch card, chat; then the weekly cup, joining, rules and the names of the fallen. */
+   LAYOUT: what I need now comes first — day + what's left for me, today's small table, the
+   overall table, log today, my punch card, chat; then joining, rules and the names of the fallen. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#6b6b6b,#a3a3a3);
 --red:#e3362a;--red-d:light-dark(#b8241a,#ff6a5c);--card:light-dark(#f4f4f2,#1d1d1d);--line:light-dark(#e2e2de,#2e2e2e);
@@ -175,10 +175,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .mine{margin-top:14px;background:#141414;border-radius:16px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
 .mine:empty{display:none}.mine b{font:900 26px Rubik,sans-serif;color:#ffe08a}.mine span{font-size:15px}
 main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
+.daily{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dd{display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 10px;border-radius:10px;background:var(--card);font:700 14px/1.15 Rubik}
+.dd>span{flex:1;display:flex;align-items:center;overflow-wrap:anywhere}.dd b{font:900 17px Rubik}
+.dd.ok{background:var(--full);color:var(--bg)}.dd.zero b{color:var(--mute)}.dd.me{outline:2px solid var(--red);outline-offset:1px}
+.golog{margin-inline-start:auto;align-self:center;background:#fff;color:#141414;font:700 15px Rubik;text-decoration:none;border-radius:12px;min-height:44px;padding:0 16px;display:grid;place-items:center}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
 .cols>section,#join,#rules{scroll-margin-top:calc(14px + env(safe-area-inset-top,0px))}
 .cols h2{font-size:28px;margin-bottom:14px}
-@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;align-items:start}.s-log{grid-area:1/1}.s-card{grid-area:2/1}.s-board{grid-area:1/2/3/3}.s-chat,.s-more{grid-column:1/-1}}
+@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;align-items:start}.s-day{grid-area:1/1/2/3}.s-board{grid-area:2/1/4/2}.s-log{grid-area:2/2}.s-card{grid-area:3/2}.s-chat,.s-more{grid-column:1/-1}.daily{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .log.isout+.remind,.log.isout>.dayline,.log.isout>.ex,.log.isout>.sofar,.log.isout>.fixbtn,.log.isout>.tot,.log.isout>.save{display:none}
 .grp{margin:-6px 0 12px;color:var(--mute);font-size:15px}.grp b{color:var(--ink);font-family:Rubik}
 .board{border-top:3px solid var(--ink)}
@@ -196,8 +201,8 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
 .pbtn{font:700 15px Heebo;min-height:44px;margin-top:10px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:none;color:inherit;cursor:pointer}
 .warnb{display:inline-block;margin-inline-start:8px;font:700 12px Rubik;background:#ffe14d;color:#141414;border-radius:6px;padding:3px 7px;white-space:nowrap}
 .s-more{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
-.cup{background:var(--card);border-radius:16px;padding:14px 16px}.cup h3{font:900 17px Rubik;margin:0 0 4px}.cup h3 small{font:400 13px Heebo;color:var(--mute)}
-.cup .w{font:900 19px Rubik;display:flex;align-items:center;gap:6px}.cup small{color:var(--mute)}
+.cup{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:12px;background:#ffe14d;color:#141414;border-radius:14px;padding:7px 14px;font:500 14px/1.3 Heebo,sans-serif}
+.cup[hidden]{display:none}.cup b{font:900 16px Rubik,sans-serif;display:inline-flex;align-items:center}
 .rules{margin:0;padding:0;list-style:none;counter-reset:r;display:grid;gap:12px}
 .rules li{counter-increment:r;display:flex;gap:12px}
 .rules li::before{content:counter(r);flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:900 15px Rubik}
@@ -221,6 +226,7 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
   <div class="hsub">יש לך את זה? <span class="song">♪ הכל פתוח, עוד לא מאוחר ♪</span></div>
   <div class="prog" aria-hidden="true"><i id="prog"></i></div>
   <div class="mine" id="mine" role="status"></div>
+  <div class="cup" id="cup" hidden></div>
 </div></header>
 
 <div class="confetti" id="confetti" hidden></div>
@@ -237,6 +243,18 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
 <div class="stk" id="stk" hidden role="dialog" aria-live="polite"><img id="stkImg" src="sticker.webp" alt="כולך מלךךךך"><div class="cap" id="stkCap" hidden></div></div>
 <main>
 <div class="wrap cols">
+<section class="s-day" id="today">
+  <h2>היום</h2>
+  <div class="grp" id="grp"></div>
+  <div class="daily" id="daily"></div>
+</section>
+
+<section class="s-board" id="progress">
+  <h2>סך הכול</h2>
+  <div class="board" id="board"></div>
+  <div class="key"><span>👑 220 ומעלה אתמול</span><span>לחיצה על שם פותחת את כל הפרטים</span></div>
+</section>
+
 <section class="s-log" id="log">
   <h2 id="logTitle">מה עשית היום?</h2>
   <div class="log" id="logBox">
@@ -272,13 +290,6 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
   <div class="remind"><button class="bell" id="bell" type="button">תלחץ עליי דחוף</button><div class="note" id="bellNote" role="status"></div></div>
 </section>
 
-<section class="s-board" id="progress">
-  <h2>הטבלה</h2>
-  <div class="grp" id="grp"></div>
-  <div class="board" id="board"></div>
-  <div class="key"><span>👑 220 ומעלה אתמול</span><span>לחיצה על שם פותחת את כל הפרטים</span></div>
-</section>
-
 <section class="s-card" id="myCard" hidden>
   <h2>100 הימים שלי</h2>
   <div id="cards"></div>
@@ -299,7 +310,6 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
 </section>
 
 <section class="s-more">
-  <div class="cup"><h3>גביע הסחבה של השבוע <small>(מי שמתעד הכי מאוחר ביום)</small></h3><div id="cup"></div></div>
   <div id="joinBox">
     <h2 id="join">מצטרף חדש לאתגר</h2>
     <p style="margin:0 0 14px;color:var(--mute)">שם וקוד אישי של 4 ספרות. רק מי שיודע את הקוד יכול לעדכן את השורה שלך.</p>
@@ -314,7 +324,7 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
 </section>
 </div>
 </main>
-<nav class="tabs" id="tabs" aria-label="ניווט"><a href="#log">תיעוד</a><a href="#progress">הטבלה</a><a href="#chat">צ'אט</a><a href="#rules">חוקים</a></nav>
+<nav class="tabs" id="tabs" aria-label="ניווט"><a href="#today">הטבלאות</a><a href="#log">תיעוד</a><a href="#chat">צ'אט</a><a href="#rules">חוקים</a></nav>
 
 <script>
 {
@@ -381,12 +391,11 @@ function cupOf(){
     if(!best||avg>best.avg)best={p,avg}}
   return{best,from:first,to:lastSat};
 }
-function renderCup(){const c=cupOf(),el=$('cup');
-  if(c.pending){el.innerHTML=`<small>יוכרז ביום ראשון ${c.when}</small>`;return}
-  if(!c.best){el.innerHTML='<small>אין מספיק תיעודים בשבוע שעבר.</small>';return}
-  const mins=Math.round(c.best.avg/6e4),hh=Math.floor(mins/60),mm=mins%60,late=hh>=24;
-  const t=`${String(hh%24).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-  el.innerHTML=`<div class="w"><span aria-hidden="true">🦥</span>${av(c.best.p)}${esc(c.best.p.name)}</div><small>מתעד/ת בממוצע ב-${t}${late?' (אחרי חצות!)':''}</small>`}
+function renderCup(){const c=cupOf(),el=$('cup'),t='<span aria-hidden="true">🦥</span><span>גביע הסחבה של השבוע:</span>';
+  el.hidden=!c.pending&&!c.best;if(el.hidden)return;
+  if(c.pending){el.innerHTML=`${t}<span>יוכרז ביום ראשון ${c.when}</span>`;return}
+  const m=c.best.avg/6e4;
+  el.innerHTML=`${t}<b>${av(c.best.p)}${esc(c.best.p.name)}</b><span>מתעד/ת בממוצע ב-${hm(m)}${m>=1440?' (אחרי חצות!)':''}</span>`}
 
 const KING=220;
 const isKing=p=>{const T=todayIdx();return T>=2&&T-1<=DAYS&&val(p,T-1).t>=KING};
@@ -496,7 +505,7 @@ function renderMine(){const el=$('mine'),p=me&&byId(me);
   if(!p){el.innerHTML=loaded?'<span>בוחרים שם למטה, ורואים כאן כמה נשאר היום.</span>':'';return}
   const L=leftToday(p);if(!L){el.innerHTML='';return}
   const i=ranked().findIndex(r=>r.p.id===me);
-  el.innerHTML=`<b>${L.left?`נשארו לך היום ${L.left}`:'היום סגור ✓'}</b><span>עשית ${L.done} מתוך ${L.goal}${i<0?'':` · מקום ${i+1} בטבלה`}</span>`}
+  el.innerHTML=`<b>${L.left?`נשארו לך היום ${L.left}`:'היום סגור ✓'}</b><span>עשית ${L.done} מתוך ${L.goal}${i<0?'':` · מקום ${i+1} בטבלה`}</span><a class="golog" href="#log">לתעד</a>`}
 
 // pop-up for whoever must make up a missed day (once a day per phone, or when opened from the morning notification)
 function checkOwe(){const p=me&&players.find(x=>x.id===me);if(!p)return;const T=todayIdx();if(T<1||T>DAYS)return;
@@ -550,8 +559,12 @@ function rowDetails(p,s,L,tt){const T=todayIdx(),a=avgLogMin(p);
     <div class="stats"><span>שכיבות <b>${fmt(s.tp)}</b></span><span>בטן <b>${fmt(s.ts)}</b></span><span>סקוואט <b>${fmt(s.tq)}</b></span><span>מתח <b>${fmt(s.tm)}</b></span></div>
     <div class="grid" role="img" aria-label="${s.full} ימים מלאים מתוך 100">${days100(d=>`<span class="sq ${cellCls(p,d,T)}">${d}</span>`)}</div>
     <button type="button" class="pbtn" data-prof="${esc(p.id)}">לכרזה של ${esc(p.name)}</button></div>`}
+// small table of today only, whoever did the most first
+function renderDaily(rows){const T=todayIdx(),live=T>=1&&T<=DAYS;$('today').hidden=!live||!rows.length;if($('today').hidden)return;
+  $('daily').innerHTML=rows.map(r=>({p:r.p,L:leftToday(r.p)})).sort((a,b)=>b.L.done-a.L.done).map(({p,L})=>
+    `<div class="dd${L.left?L.done?'':' zero':' ok'}${p.id===me?' me':''}"><span>${av(p)}${esc(p.name)}</span><b>${L.done}${L.left?'':' ✓'}</b></div>`).join('')}
 function renderBoard(){
-  const rows=ranked(),T=todayIdx();
+  const rows=ranked(),T=todayIdx();renderDaily(rows);
   if(!rows.length){$('grp').textContent='';$('board').innerHTML=`<div class="empty">${loaded?'אין עדיין משתתפים. הצטרפו למטה.':'טוען נתונים…'}</div>`;return}
   const tt=timeTitles(),live=T>=1&&T<=DAYS;
   $('grp').innerHTML=live?`<b>${rows.filter(r=>!leftToday(r.p).left).length}</b> מתוך <b>${rows.length}</b> כבר סגרו את היום`:'';
