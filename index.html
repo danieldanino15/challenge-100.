@@ -185,21 +185,22 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
 .cols>section,#join,#rules{scroll-margin-top:calc(14px + env(safe-area-inset-top,0px))}
 .cols h2{font-size:28px;margin-bottom:14px}
-@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;align-items:start}.s-day{grid-area:1/1/2/3}.s-board{grid-area:2/1/4/2}.s-log{grid-area:2/2}.s-card{grid-area:3/2}.s-chat,.s-more{grid-column:1/-1}.daily{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto 1fr;align-items:start}.s-day{grid-area:1/1/2/3}.s-board{grid-area:2/1/5/2}.s-log{grid-area:2/2}.s-card{grid-area:3/2}.s-chat{grid-area:4/2}.s-more{grid-column:1/-1}.daily{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .log.isout+.remind,.log.isout>.dayline,.log.isout>.ex,.log.isout>.sofar,.log.isout>.fixbtn,.log.isout>.tot,.log.isout>.save{display:none}
 .grp{margin:-6px 0 12px;color:var(--mute);font-size:15px}.grp b{color:var(--ink);font-family:Rubik}
-.board{border-top:3px solid var(--ink)}
-.r{border-bottom:1px solid var(--line)}.r.me{background:var(--card)}
-.rbtn{width:100%;display:grid;grid-template-columns:26px minmax(0,1fr) auto 64px;gap:4px 10px;align-items:center;text-align:start;font:inherit;color:inherit;background:none;border:0;padding:10px 8px;min-height:58px;cursor:pointer}
-.rk{font:900 18px Rubik;color:var(--red-d);text-align:center}
-.nm{font:700 17px/1.2 Rubik;display:flex;align-items:center;overflow-wrap:anywhere}
-.tt{font-size:13px;color:var(--mute)}
-.td{text-align:end;line-height:1.15}.td b{display:block;font:900 20px Rubik}.td small{font-size:12px;color:var(--mute)}
-.tl{text-align:center;font:700 13px/1.2 Rubik;border-radius:999px;padding:6px 4px;background:var(--part);color:var(--ink)}
-.tl.ok{background:var(--full);color:var(--bg)}.tl.zero{background:var(--chalk);color:var(--mute)}
-.more{padding:2px 8px 16px}.more .line{margin:0 0 8px;font-weight:700}
-.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0;font-size:15px;color:var(--mute)}.stats b{color:var(--ink);font-family:Rubik}
-.pbtn{font:700 15px Heebo;min-height:44px;margin-top:10px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:none;color:inherit;cursor:pointer}
+.board{display:grid;gap:18px}
+.p{border-top:3px solid var(--ink);padding:12px 0 4px}
+.p.me{background:var(--card);border-color:var(--red);padding-inline:10px;margin-inline:-10px;border-radius:0 0 14px 14px}
+.ph{display:flex;align-items:center;gap:10px}
+.rk{flex:none;font:900 22px Rubik;color:var(--red-d)}
+.ph h3{flex:1;margin:0;font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.ph .pname{display:inline-flex;align-items:center;min-height:40px}
+.sum{font:900 26px/1 Rubik;text-align:center}.sum small{display:block;font:400 12px Heebo;color:var(--mute);margin-top:2px}
+.bar{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.bar .f{flex:1;height:14px;background:var(--chalk);border-radius:7px;overflow:hidden}.bar .f i{display:block;height:100%;background:var(--red);border-radius:7px}.bar span{font-size:13px;color:var(--mute);white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px;margin:0;text-align:center}
+.facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.facts dd{margin:0;font:900 17px/1.15 Rubik}.facts dt{font-size:12px;line-height:1.2;color:var(--mute)}
+.p .line{margin:10px 0 0;font-size:14px}.p .line b{color:var(--red-d);font-family:Rubik}
 .warnb{display:inline-block;margin-inline-start:8px;font:700 12px Rubik;background:#ffe14d;color:#141414;border-radius:6px;padding:3px 7px;white-space:nowrap}
 .s-more{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
 .cup{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:12px;background:#ffe14d;color:#141414;border-radius:14px;padding:7px 14px;font:500 14px/1.3 Heebo,sans-serif}
@@ -216,7 +217,7 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
 .tabs{position:fixed;inset-inline:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 max(0px,calc(50vw - 300px)) env(safe-area-inset-bottom,0px)}
 .tabs a{display:grid;place-items:center;min-height:56px;font:700 15px Rubik;color:var(--ink);text-decoration:none}
 .tabs a[aria-current]{color:var(--red-d);box-shadow:inset 0 3px 0 var(--red)}
-.tabs a:focus-visible,.rbtn:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.tabs a:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
 .typing .tabs{display:none}
 .bell.on{border:0;background:none;font:500 14px Heebo;color:var(--mute);min-height:44px}
 @media(max-width:600px){.log{padding:14px}.mel{display:none}.meline{margin:-4px 0 6px;gap:4px}.ex{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ex .box{padding:10px}.ex .box label{font-size:14px;margin-bottom:6px}.ex .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.ex .quick button{padding:6px 0;font-size:14px}.row input{font-size:26px;min-height:50px}}
@@ -256,7 +257,7 @@ main{padding:24px max(5vw,16px) calc(92px + env(safe-area-inset-bottom,0px))}
 <section class="s-board" id="progress">
   <h2>סך הכול</h2>
   <div class="board" id="board"></div>
-  <div class="key"><span>👑 220 ומעלה אתמול</span><span>לחיצה על שם פותחת את כל הפרטים</span></div>
+  <div class="key"><span>👑 220 ומעלה אתמול</span><span>לחיצה על שם פותחת את הכרזה</span></div>
   <div class="fallen" id="fallen" hidden></div>
 </section>
 
@@ -347,7 +348,6 @@ const pins=store.get('c100pins',{});
 // Only people still in the challenge show in the tables; everyone who fell is listed by the candle. HIDDEN: rows Daniel asked to take off the tables (22.12); their data stays in the database.
 const HIDDEN=new Set(['asaf']);
 const active=()=>players.filter(p=>!HIDDEN.has(p.id)&&!statusOf(p).out);
-const openRows=new Set();
 
 const val=(p,d)=>{const e=(p.log||{})[d]||{};const v={p:+e.p||0,s:+e.s||0,q:+e.q||0,m:+e.m||0,has:e.p!=null||e.s!=null||e.q!=null||e.m!=null};v.t=v.p+v.s+v.q+v.m;return v};
 function statsOf(p){
@@ -474,8 +474,7 @@ function openProfile(id){const p=players.find(x=>x.id===id);if(!p)return;profFor
     <button class="send" type="submit">שמור פרטים</button><div class="note" id="profNote" role="status"></div></form>`:'';
   $('profBody').innerHTML=view+form;document.querySelector('.pcard').classList.add('has-poster');$('profName').hidden=true;$('prof').hidden=false;$('profClose').focus();
 }
-$('board').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b){openProfile(b.dataset.prof);return}
-  const r=e.target.closest('[data-row]');if(!r)return;const id=r.dataset.row;openRows.has(id)?openRows.delete(id):openRows.add(id);renderBoard()});
+$('board').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)openProfile(b.dataset.prof)});
 $('profClose').addEventListener('click',()=>{$('prof').hidden=true});
 $('prof').addEventListener('click',e=>{if(e.target.id==='prof')$('prof').hidden=true;if(e.target.id==='profClaim'){e.target.hidden=true;$('profForm').hidden=false}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('prof').hidden=true});
@@ -556,12 +555,12 @@ function loadEditor(){
 const cellCls=(p,d,T)=>{const v=val(p,d),w=dateOf(d).getDay(),pend=(w===5||w===6)&&d+(w===5?2:1)>=T;
   return(v.t>=KING?'king':v.t>=DAILY?'full':v.t?'part':d<T&&!pend&&d>=(p.joinedDay||1)?'miss':'')+(d===T?' today':'')};
 const days100=fn=>Array.from({length:DAYS},(_,i)=>fn(i+1)).join('');
-function rowDetails(p,s,L,tt){const a=avgLogMin(p);
-  return `<div class="more" id="more-${esc(p.id)}">${L?`<p class="line">${L.line}</p>`:''}
-    ${p.id===tt.early?'<span class="tbadge">🐦 ציפור בוקר</span>':''}${tt.edge.has(p.id)?'<span class="tbadge">⏱️ חי על הקצה</span>':''}${a!=null?`<span class="tbadge">מתעד/ת בממוצע ב-${hm(a)}</span>`:''}
-    <div class="stats"><span><b>${s.full}</b> ימים מלאים</span><span><b>${s.rate}%</b> הצלחה</span><span><b>${s.streak}</b> ברצף</span></div>
-    <div class="stats"><span>שכיבות <b>${fmt(s.tp)}</b></span><span>בטן <b>${fmt(s.ts)}</b></span><span>סקוואט <b>${fmt(s.tq)}</b></span><span>מתח <b>${fmt(s.tm)}</b></span></div>
-    <button type="button" class="pbtn" data-prof="${esc(p.id)}">לכרזה של ${esc(p.name)}</button></div>`}
+// everything a person did so far, for the overall table
+function factsOf(p,s){const T=Math.min(todayIdx(),DAYS),from=Math.max(1,p.joinedDay||1);let kings=0,best=0;
+  for(let d=1;d<=DAYS;d++){const t=val(p,d).t;if(t>=KING)kings++;if(t>best)best=t}
+  const days=T-from+(val(p,T).t?1:0); // today counts only once something is logged
+  return[['שכיבות',fmt(s.tp)],['בטן',fmt(s.ts)],['סקוואט',fmt(s.tq)],['מתח',fmt(s.tm)],['ימי כתר 👑',kings],
+    ['ימים מלאים',s.full],['הצלחה',s.rate+'%'],['ברצף',s.streak],['שיא ביום',fmt(best)],['ממוצע ליום',days>0?fmt(s.tt/days):'—']]}
 // small table of today only, whoever did the most first
 function renderDaily(rows){const T=todayIdx(),live=T>=1&&T<=DAYS;$('today').hidden=!live||!rows.length;if($('today').hidden)return;
   $('daily').innerHTML=rows.map(r=>({p:r.p,L:leftToday(r.p)})).sort((a,b)=>b.L.done-a.L.done).map(({p,L})=>
@@ -571,12 +570,13 @@ function renderBoard(){
   if(!rows.length){$('grp').textContent='';$('board').innerHTML=`<div class="empty">${loaded?'אין עדיין משתתפים. הצטרפו למטה.':'טוען נתונים…'}</div>`;return}
   const tt=timeTitles(),live=T>=1&&T<=DAYS;
   $('grp').innerHTML=live?`<b>${rows.filter(r=>!leftToday(r.p).left).length}</b> מתוך <b>${rows.length}</b> כבר סגרו את היום`:'';
-  const foc=document.activeElement&&document.activeElement.dataset.row;
-  $('board').innerHTML=rows.map(({p,s,st},i)=>{const L=leftToday(p),open=openRows.has(p.id);
-    return `<div class="r${p.id===me?' me':''}"><button type="button" class="rbtn" data-row="${esc(p.id)}" aria-expanded="${open}">
-      <span class="rk">${i+1}</span><span><span class="nm">${av(p)}<span>${crown(p)}${esc(p.name)}${st.warn?'<span class="warnb">חייב/ת להשלים</span>':''}</span></span><span class="tt">${fmt(s.tt)} חזרות סה"כ</span></span>
-      <span class="td">${L?`<b>${L.done}</b><small>היום</small>`:''}</span>${L?`<span class="tl${L.left?L.done?'':' zero':' ok'}">${L.left?`עוד ${L.left}`:'סגור ✓'}</span>`:'<span></span>'}</button>${open?rowDetails(p,s,L,tt):''}</div>`}).join('');
-  if(foc){const b=[...$('board').querySelectorAll('[data-row]')].find(x=>x.dataset.row===foc);if(b)b.focus({preventScroll:true})}
+  $('board').innerHTML=rows.map(({p,s,st},i)=>{const L=leftToday(p),a=avgLogMin(p),pct=Math.round(s.tt/200);
+    return `<div class="p${p.id===me?' me':''}">
+      <div class="ph"><span class="rk">${i+1}</span><h3><button type="button" class="pname" data-prof="${esc(p.id)}">${av(p,'lg')}<span>${crown(p)}${esc(p.name)}</span></button>${st.warn?'<span class="warnb">חייב/ת להשלים</span>':''}</h3><b class="sum">${fmt(s.tt)}<small>חזרות</small></b></div>
+      <div class="bar"><div class="f"><i style="width:${Math.min(100,pct)}%"></i></div><span>${pct}% מ-20,000</span></div>
+      <dl class="facts">${factsOf(p,s).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      ${L?`<p class="line"><b>${L.left?`נשארו היום ${L.left}`:'היום סגור ✓'}</b> ${L.line}</p>`:''}
+      <div>${p.id===tt.early?'<span class="tbadge">🐦 ציפור בוקר</span>':''}${tt.edge.has(p.id)?'<span class="tbadge">⏱️ חי על הקצה</span>':''}${a!=null?`<span class="tbadge">מתעד/ת בממוצע ב-${hm(a)}</span>`:''}</div></div>`}).join('');
 }
 // 100 squares: each person sees only their own (Daniel, 22.12), once this phone is locked to a name
 function renderCards(){
